@@ -1,6 +1,18 @@
+Hier ist die aktualisierte `README.md`:
+
+```markdown
 # Nabicoles Flowers
 
-Microservice-Architektur für den Online-Blumenshop Nabicoles Flowers.
+Online-Blumenshop mit Microservice-Architektur — frisch, lokal, mit Liebe.
+
+## Features
+
+- 🌸 **Shop** mit Produktkatalog, Kategoriefilter und Warenkorb (persistent via localStorage)
+- 💐 **Strauss-Konfigurator** — individuell nach Anlass, Stil und Extras
+- 🖼️ **Inspirationen** — Bildergalerie mit Lightbox und Kategorie-Filter
+- 🎬 **Tutorials** — eingebettete YouTube-Videos
+- 🤖 **KI-Blumenberatung** — powered by Google Gemini
+- 🌍 **Mehrsprachig** — Deutsch & Englisch
 
 ## Ports
 
@@ -15,8 +27,8 @@ Microservice-Architektur für den Online-Blumenshop Nabicoles Flowers.
 ```
 Browser
   └── frontend-web (Express + EJS, Port 8090)
-        ├── booking-service  (Express, Port 3000) → MySQL + Redis
-        ├── shop-service     (Express, Port 3000) → MySQL + Redis + MinIO
+        ├── booking-service     (Express, Port 3000) → MySQL + Redis
+        ├── shop-service        (Express, Port 3000) → MySQL + Redis + MinIO
         ├── impressions-service (Express, Port 3000) → MinIO
         └── assistant-service   (Express, Port 3000) → Redis + Gemini API
 ```
@@ -26,67 +38,66 @@ Browser
 ## Schnellstart
 
 ```bash
-# 1. Umgebungsvariablen anlegen
+# 1. Repository klonen
+git clone https://github.com/nicolekaczmarek/Nabicoles_Flowers.git
+cd Nabicoles_Flowers
+
+# 2. Umgebungsvariablen anlegen
 cp .env.example .env
-# .env editieren: GEMINI_API_KEY setzen (optional)
+# Optional: GEMINI_API_KEY in .env eintragen für die KI-Beratung
 
-# 2. Starten
+# 3. Starten
 docker compose up --build
-
-# 3. MinIO-Konsole öffnen
-# http://localhost:9011  (Login: minioadmin / minioadmin)
-# Buckets anlegen: nabicoles-shop, nabicoles-inspirationen
-# Bilder hochladen – Pfade müssen mit object_name in catalog.js / impressions.js übereinstimmen
 ```
 
-## MinIO – Bilder hochladen
+➡️ **http://localhost:8090** öffnen
 
-### Shop-Produkte (Bucket: `nabicoles-shop`)
-
-Lade Produktbilder unter folgenden Pfaden hoch:
-
-```
-shop/products/01-rose-dream.jpg
-shop/products/02-spring-meadow.jpg
-shop/products/03-white-elegance.jpg
-shop/products/04-sunflower-greeting.jpg
-shop/products/05-lavender-lilac.jpg
-shop/products/06-red-rose-single.jpg
-shop/products/07-tulip-single.jpg
-shop/products/08-peace-lily.jpg
-shop/products/09-clear-glass-vase.jpg
-```
-
-### Inspirationen (Bucket: `nabicoles-inspirationen`)
-
-```
-gallery/01-bridal-white-blush.jpg
-gallery/02-birthday-colourful.jpg
-gallery/03-wedding-boho-table.jpg
-gallery/04-spring-sunflower.jpg
-gallery/05-sympathy-white.jpg
-gallery/06-wildflower-regional.jpg
-gallery/07-rose-surprise-box.jpg
-gallery/08-bridesmaid-lilac.jpg
-gallery/09-houseplant.jpg
-```
-
-> Dateinamen und Pfade können in `services/shop-service/src/data/catalog.js`  
-> und `services/impressions-service/src/data/impressions.js` angepasst werden.
+> Die Bilder werden beim ersten Start automatisch in MinIO hochgeladen — kein manueller Schritt nötig.
 
 ## Umgebungsvariablen (.env)
 
-| Variable               | Standard            | Beschreibung                     |
-|------------------------|---------------------|----------------------------------|
-| `FRONTEND_PORT`        | `8090`              | Externer Port des Frontends      |
-| `SESSION_SECRET`       | `nabicoles-secret-2026` | Express-Session Secret       |
-| `MYSQL_DATABASE`       | `nabicoles`         | Datenbankname                    |
-| `MYSQL_USER`           | `blumen`            | DB-Benutzer                      |
-| `MYSQL_PASSWORD`       | `blumen`            | DB-Passwort                      |
-| `MYSQL_ROOT_PASSWORD`  | `blumen_root`       | DB-Root-Passwort                 |
-| `MINIO_ROOT_USER`      | `minioadmin`        | MinIO-Benutzername               |
-| `MINIO_ROOT_PASSWORD`  | `minioadmin`        | MinIO-Passwort                   |
-| `MINIO_SHOP_BUCKET`    | `nabicoles-shop`    | Bucket für Produktbilder         |
-| `MINIO_IMPRESSIONS_BUCKET` | `nabicoles-inspirationen` | Bucket für Galerie     |
-| `GEMINI_API_KEY`       | *(leer)*            | Google Gemini API Key (optional) |
-| `GEMINI_MODEL`         | `gemini-2.0-flash`  | Gemini-Modell                    |
+| Variable                   | Standard                  | Beschreibung                          |
+|----------------------------|---------------------------|---------------------------------------|
+| `FRONTEND_PORT`            | `8090`                    | Externer Port des Frontends           |
+| `SESSION_SECRET`           | `nabicoles-secret-2026`   | Express-Session Secret                |
+| `MYSQL_DATABASE`           | `nabicoles`               | Datenbankname                         |
+| `MYSQL_USER`               | `blumen`                  | DB-Benutzer                           |
+| `MYSQL_PASSWORD`           | `blumen`                  | DB-Passwort                           |
+| `MYSQL_ROOT_PASSWORD`      | `blumen_root`             | DB-Root-Passwort                      |
+| `MINIO_ROOT_USER`          | `minioadmin`              | MinIO-Benutzername                    |
+| `MINIO_ROOT_PASSWORD`      | `minioadmin`              | MinIO-Passwort                        |
+| `MINIO_SHOP_BUCKET`        | `nabicoles-shop`          | Bucket für Produktbilder              |
+| `MINIO_IMPRESSIONS_BUCKET` | `nabicoles-inspirationen` | Bucket für Galerie                    |
+| `GEMINI_API_KEY`           | *(leer)*                  | Google Gemini API Key (optional)      |
+| `GEMINI_MODEL`             | `gemini-2.0-flash`        | Gemini-Modell                         |
+
+## Projektstruktur
+
+```
+nabicoles-flowers/
+├── frontend-web/          # Express + EJS Frontend
+│   ├── public/            # CSS, JS
+│   ├── src/               # Routes, Services
+│   └── views/             # EJS Templates
+├── services/
+│   ├── assistant-service/ # KI-Beratung (Gemini)
+│   ├── booking-service/   # Strauss-Konfigurator
+│   ├── impressions-service/ # Galerie
+│   └── shop-service/      # Produktkatalog
+├── init-data/             # Bilder für automatischen MinIO-Upload
+│   ├── home/
+│   ├── shop/
+│   └── inspirationen/
+├── init-minio.sh          # Auto-Init Script für Bilder
+├── Dockerfile.minio-init
+└── docker-compose.yml
+```
+```
+
+Dann committen und pushen:
+
+```bash
+git add README.md
+git commit -m "README aktualisiert"
+git push
+```
