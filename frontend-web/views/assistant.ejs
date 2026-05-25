@@ -1,0 +1,81 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<div class="container">
+  <div class="page-hero">
+    <span class="section-eyebrow"><%= lang === 'de' ? 'KI-Beratung' : 'AI Advisor' %></span>
+    <h1 class="page-title"><%= assistant.title %></h1>
+    <p class="page-sub"><%= assistant.subtitle %></p>
+  </div>
+
+  <div style="max-width:680px;margin:0 auto">
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="examples-box">
+      <p class="examples-title"><%= assistant.examplesTitle %></p>
+      <ul class="examples-list">
+        <% assistant.examples.forEach(function(ex) { %>
+          <li><a href="#" onclick="document.getElementById('adviceInput').value=this.textContent;return false;"><%= ex %></a></li>
+        <% }); %>
+      </ul>
+    </div>
+
+    <form method="POST" action="/beratung?lang=<%= lang %>" class="assistant-form">
+      <input type="hidden" name="lang" value="<%= lang %>">
+      <textarea name="input" id="adviceInput" class="input-field input-textarea"
+        placeholder="<%= assistant.placeholder %>"><%= typeof input !== 'undefined' ? input : '' %></textarea>
+      <button type="submit" class="btn btn-primary"><%= assistant.send %></button>
+    </form>
+
+    <% if (typeof advice !== 'undefined' && advice) { %>
+      <div class="advice-card">
+        <h3 class="advice-title"><%= advice.title %></h3>
+        <p class="advice-desc"><%= advice.desc %></p>
+        <% if (advice.style) { %><p class="advice-detail">✿ <%= lang === 'de' ? 'Stil' : 'Style' %>: <strong><%= advice.style %></strong></p><% } %>
+        <% if (advice.packaging) { %><p class="advice-detail">✿ <%= lang === 'de' ? 'Verpackung' : 'Packaging' %>: <strong><%= advice.packaging %></strong></p><% } %>
+        <% if (advice.extras && advice.extras.length > 0) { %><p class="advice-detail">✿ Extras: <strong><%= advice.extras.join(', ') %></strong></p><% } %>
+
+        <% if (typeof recommendedProduct !== 'undefined' && recommendedProduct) { %>
+          <div class="advice-product">
+            <% if (recommendedProduct.mediaUrl) { %>
+              <div class="advice-product-img">
+                <img src="<%= recommendedProduct.mediaUrl %>" alt="<%= lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de %>">
+              </div>
+            <% } %>
+            <div class="advice-product-info">
+              <p class="advice-product-cat"><%= lang === 'en' ? recommendedProduct.cat_en : recommendedProduct.cat_de %></p>
+              <h4 class="advice-product-name"><%= lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de %></h4>
+              <p class="advice-product-price"><%= Number(recommendedProduct.price).toFixed(2) %> €</p>
+              <button class="btn btn-primary btn-small"
+                onclick="addToCartFromAdvice(<%= recommendedProduct.id %>, '<%= (lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de).replace(/'/g, "\\'") %>', <%= recommendedProduct.price %>)">
+                <%= lang === 'de' ? 'In den Warenkorb' : 'Add to Cart' %>
+              </button>
+            </div>
+          </div>
+        <% } %>
+
+        <a href="/konfigurator?lang=<%= lang %>" class="btn btn-secondary btn-small" style="margin-top:1rem"><%= assistant.bookCta %></a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+function addToCartFromAdvice(id, name, price) {
+  const cart = JSON.parse(localStorage.getItem('nabicoles_cart') || '{}');
+  const key = String(id);
+  if (cart[key]) {
+    cart[key].qty += 1;
+  } else {
+    cart[key] = { id, key, name, price, qty: 1 };
+  }
+  localStorage.setItem('nabicoles_cart', JSON.stringify(cart));
+  if (typeof renderCartDrawer === 'function') renderCartDrawer();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<div class="container">
+  <div class="error-box">
+    <div style="font-size:3rem;margin-bottom:1.5rem">✿</div>
+    <h1 class="page-title"><%= title %></h1>
+    <p><%= message %></p>
+    <a href="/?lang=<%= lang %>" class="btn btn-primary" style="margin-top:2rem"><%= lang === 'de' ? 'Zur Startseite' : 'Back to Home' %></a>
+  </div>
+</div>
+<%- include('partials/footer') %>

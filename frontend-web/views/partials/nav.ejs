@@ -1,0 +1,36 @@
+<nav class="nav">
+  <a href="/?lang=<%= lang %>" class="nav-logo">Nabicoles <span>Flowers</span></a>
+  <ul class="nav-links">
+    <% navItems.forEach(function(item) { %>
+      <li><a href="<%= item.href %>?lang=<%= lang %>" class="<%= page === item.id ? 'active' : '' %>"><%= item.label %></a></li>
+    <% }); %>
+  </ul>
+  <a href="?lang=<%= langSwitch %>" class="nav-lang"><%= langSwitch.toUpperCase() %></a>
+  <button class="nav-cart" onclick="toggleCart()" id="navCartBtn" aria-label="Warenkorb">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <path d="M16 10a4 4 0 01-8 0"/>
+    </svg>
+    <span class="nav-cart-count" id="navCartCount" style="display:none">0</span>
+  </button>
+</nav>
+
+<!-- Warenkorb Overlay -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">
+    <h3><%= lang === 'de' ? 'Warenkorb' : 'Cart' %></h3>
+    <button onclick="toggleCart()" class="cart-drawer-close">✕</button>
+  </div>
+  <div class="cart-drawer-items" id="cartDrawerItems">
+    <p class="cart-empty-msg"><%= lang === 'de' ? 'Ihr Warenkorb ist leer.' : 'Your cart is empty.' %></p>
+  </div>
+  <div class="cart-drawer-footer" id="cartDrawerFooter" style="display:none">
+    <div class="cart-drawer-total">
+      <span><%= lang === 'de' ? 'Gesamt' : 'Total' %></span>
+      <span id="cartDrawerTotal">0.00 €</span>
+    </div>
+    <a href="/shop?lang=<%= lang %>" class="btn btn-primary" style="width:100%;text-align:center;margin-top:1rem"><%= lang === 'de' ? 'Zur Kasse' : 'Checkout' %></a>
+  </div>
+</div>

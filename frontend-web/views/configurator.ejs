@@ -1,0 +1,101 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<div class="container">
+  <div class="page-hero">
+    <span class="section-eyebrow"><%= lang === 'de' ? 'Persönlicher Strauß' : 'Personal Bouquet' %></span>
+    <h1 class="page-title"><%= booking.title %></h1>
+    <p class="page-sub"><%= booking.subtitle %></p>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <form method="POST" action="/konfigurator?lang=<%= lang %>">
+    <input type="hidden" name="lang" value="<%= lang %>">
+
+    <!-- Lieferoption -->
+    <div class="config-section">
+      <h2><%= booking.durationTitle %></h2>
+      <div class="option-grid">
+        <% booking.durations.forEach(function(d) { %>
+          <label class="option-card">
+            <input type="radio" name="duration" value="<%= d.id %>" required>
+            <span class="option-label"><%= d.label %></span>
+            <span class="option-price"><%= d.price > 0 ? '+' + Number(d.price).toFixed(2) + ' €' : booking.included %></span>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- Blumenstil -->
+    <div class="config-section">
+      <h2><%= booking.treatmentsTitle %></h2>
+      <div class="option-grid">
+        <% booking.treatments.forEach(function(t) { %>
+          <label class="option-card">
+            <input type="radio" name="treatments" value="<%= t.id %>">
+            <span class="option-label"><%= t.label %></span>
+            <span class="option-desc"><%= t.desc %></span>
+            <% if (t.price > 0) { %><span class="option-price">+<%= Number(t.price).toFixed(2) %> €</span><% } %>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- Verpackung -->
+    <div class="config-section">
+      <h2><%= booking.roomTitle %></h2>
+      <div class="option-grid">
+        <% booking.rooms.forEach(function(r) { %>
+          <label class="option-card">
+            <input type="radio" name="room" value="<%= r.id %>" required>
+            <span class="option-label"><%= r.label %></span>
+            <span class="option-desc"><%= r.desc %></span>
+            <span class="option-price"><%= r.pricePerNight > 0 ? '+' + Number(r.pricePerNight).toFixed(2) + ' €' : booking.included %></span>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- Extras -->
+    <div class="config-section">
+      <h2><%= booking.extrasTitle %></h2>
+      <div class="option-grid">
+        <% booking.extras.forEach(function(e) { %>
+          <label class="option-card">
+            <input type="checkbox" name="extras" value="<%= e.id %>">
+            <span class="option-label"><%= e.label %></span>
+            <span class="option-desc"><%= e.desc %></span>
+            <% if (e.price > 0) { %><span class="option-price">+<%= Number(e.price).toFixed(2) %> €</span><% } %>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- Bestellformular -->
+    <div class="config-section">
+      <h2><%= booking.formTitle %></h2>
+      <div class="form-grid">
+        <div><label><%= booking.labels.name %></label><input type="text" name="name" class="input-field" required></div>
+        <div><label><%= booking.labels.email %></label><input type="email" name="email" class="input-field" required></div>
+        <div><label><%= booking.labels.phone %></label><input type="tel" name="phone" class="input-field" required></div>
+        <div><label><%= booking.labels.address %></label><input type="text" name="address" class="input-field" required></div>
+        <div><label><%= booking.labels.city %></label><input type="text" name="city" class="input-field" required></div>
+        <div>
+          <label><%= booking.labels.arrive %></label>
+          <input type="date" name="arrive" class="input-field" required
+            min="<%= booking.availability ? booking.availability.minDeliveryDate : '' %>"
+            max="<%= booking.availability ? booking.availability.maxDeliveryDate : '' %>">
+        </div>
+      </div>
+      <div class="form-submit">
+        <button type="submit" class="btn btn-primary btn-large"><%= booking.submit %></button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/configurator.js"></script>

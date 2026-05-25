@@ -1,0 +1,159 @@
+services:
+  frontend-web:
+    build: ./frontend-web
+    ports:
+      - "${FRONTEND_PORT:-8090}:8080"
+    environment:
+      PORT: 8080
+      BOOKING_SERVICE_URL: http://booking-service:3000
+      SHOP_SERVICE_URL: http://shop-service:3000
+      IMPRESSIONS_SERVICE_URL: http://impressions-service:3000
+      ASSISTANT_SERVICE_URL: http://assistant-service:3000
+      SERVICE_TIMEOUT_MS: 1500
+      ASSISTANT_TIMEOUT_MS: ${ASSISTANT_TIMEOUT_MS:-10000}
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:-nabicoles-secret-2026}
+    depends_on:
+      booking-service:
+        condition: service_started
+      shop-service:
+        condition: service_started
+      impressions-service:
+        condition: service_started
+      assistant-service:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  booking-service:
+    build: ./services/booking-service
+    environment:
+      SERVICE_NAME: booking-service
+      PORT: 3000
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nabicoles}
+      MYSQL_USER: ${MYSQL_USER:-blumen}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-blumen}
+      REDIS_HOST: redis
+      DELIVERY_AVAILABILITY_DAYS: ${DELIVERY_AVAILABILITY_DAYS:-60}
+      DELIVERY_DAILY_CAPACITY: ${DELIVERY_DAILY_CAPACITY:-20}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  shop-service:
+    build: ./services/shop-service
+    environment:
+      SERVICE_NAME: shop-service
+      PORT: 3000
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nabicoles}
+      MYSQL_USER: ${MYSQL_USER:-blumen}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-blumen}
+      REDIS_HOST: redis
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_SHOP_BUCKET: ${MINIO_SHOP_BUCKET:-nabicoles-shop}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+
+  impressions-service:
+    build: ./services/impressions-service
+    environment:
+      SERVICE_NAME: impressions-service
+      PORT: 3000
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_IMPRESSIONS_BUCKET:-nabicoles-inspirationen}
+    depends_on:
+      minio:
+        condition: service_started
+
+  assistant-service:
+    build: ./services/assistant-service
+    environment:
+      SERVICE_NAME: assistant-service
+      PORT: 3000
+      REDIS_HOST: redis
+      BOOKING_SERVICE_URL: http://booking-service:3000
+      SHOP_SERVICE_URL: http://shop-service:3000
+      IMPRESSIONS_SERVICE_URL: http://impressions-service:3000
+      SERVICE_TIMEOUT_MS: 2000
+      ASSISTANT_CACHE_SECONDS: ${ASSISTANT_CACHE_SECONDS:-300}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      GEMINI_TIMEOUT_MS: ${GEMINI_TIMEOUT_MS:-8000}
+    depends_on:
+      redis:
+        condition: service_started
+      booking-service:
+        condition: service_started
+      shop-service:
+        condition: service_started
+      impressions-service:
+        condition: service_started
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nabicoles}
+      MYSQL_USER: ${MYSQL_USER:-blumen}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-blumen}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-blumen_root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+
+minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9010:9000"
+      - "9011:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.minio-init
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - ./init-data:/init-data:ro
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:

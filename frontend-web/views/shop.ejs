@@ -1,0 +1,91 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<div class="container">
+  <div class="page-hero">
+    <span class="section-eyebrow"><%= lang === 'de' ? 'Online Shop' : 'Online Shop' %></span>
+    <h1 class="page-title"><%- lang === 'de' ? 'Frische Blumen' : 'Fresh <em>Flowers</em>' %></h1>
+    <p class="page-sub"><%= shop.subtitle %></p>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <!-- Kategoriefilter -->
+  <div class="category-filter">
+    <% shop.categories.forEach(function(cat, i) { %>
+      <button class="cat-btn<%= i === 0 ? ' active' : '' %>" data-cat="<%= cat %>"><%= cat %></button>
+    <% }); %>
+  </div>
+
+  <!-- Produkte -->
+  <div class="product-grid" id="productGrid">
+    <% shop.products.forEach(function(p) { %>
+      <div class="product-card" data-cat="<%= lang === 'en' ? p.cat_en : p.cat_de %>" data-cat-de="<%= p.cat_de %>" data-cat-en="<%= p.cat_en %>">
+        <div class="product-img">
+          <% if (p.mediaUrl) { %>
+            <img src="<%= p.mediaUrl %>" alt="<%= lang === 'en' ? p.name_en : p.name_de %>" loading="lazy">
+          <% } else { %>
+            <div class="product-color-dot" style="background:<%= p.color %>"></div>
+          <% } %>
+        </div>
+        <div class="product-info">
+          <p class="product-cat"><%= lang === 'en' ? p.cat_en : p.cat_de %></p>
+          <h3 class="product-name"><%= lang === 'en' ? p.name_en : p.name_de %></h3>
+          <p class="product-desc"><%= lang === 'en' ? p.desc_en : p.desc_de %></p>
+          <% if (p.variants && p.variants.length > 0) { %>
+            <div class="variant-picker" id="variants-<%= p.id %>">
+              <p class="variant-label"><%= lang === 'de' ? 'Farbe wählen:' : 'Choose colour:' %></p>
+              <div class="variant-colors">
+                <% p.variants.forEach(function(v, vi) { %>
+                  <button type="button"
+                    class="variant-dot<%= vi === 0 ? ' selected' : '' %>"
+                    style="background:<%= v.color %>"
+                    title="<%= lang === 'en' ? v.label_en : v.label_de %>"
+                    data-label="<%= lang === 'en' ? v.label_en : v.label_de %>"
+                    onclick="selectVariant(this, <%= p.id %>)">
+                  </button>
+                <% }); %>
+              </div>
+              <p class="variant-selected-label" id="varlabel-<%= p.id %>"><%= lang === 'de' ? p.variants[0].label_de : p.variants[0].label_en %></p>
+            </div>
+          <% } %>
+          <div class="product-footer">
+            <span class="product-price"><%= Number(p.price).toFixed(2) %> €</span>
+            <button class="btn btn-primary btn-small"
+              onclick="addToCart(<%= p.id %>, '<%= (lang === 'en' ? p.name_en : p.name_de).replace(/'/g, "\\'") %>', <%= p.price %>, <%= p.variants && p.variants.length > 0 ? 'true' : 'false' %>)">
+              <%= shop.add %>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+
+  <!-- Warenkorb -->
+  <div class="cart-section" id="cartSection" style="display:none">
+    <h2><%= shop.cartTitle %></h2>
+    <div id="cartItems"></div>
+    <div class="cart-total" id="cartTotal"></div>
+
+    <form method="POST" action="/shop?lang=<%= lang %>" id="checkoutForm">
+      <input type="hidden" name="lang" value="<%= lang %>">
+      <input type="hidden" name="items" id="cartItemsInput">
+      <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:300;margin:1.5rem 0 1rem"><%= shop.checkoutTitle %></h3>
+      <div class="form-grid">
+        <div><label><%= shop.labels.name %></label><input type="text" name="name" class="input-field" required></div>
+        <div><label><%= shop.labels.email %></label><input type="email" name="email" class="input-field" required></div>
+        <div><label><%= shop.labels.address %></label><input type="text" name="address" class="input-field" required></div>
+        <div><label><%= shop.labels.city %></label><input type="text" name="city" class="input-field" required></div>
+      </div>
+      <div class="form-submit">
+        <button type="submit" class="btn btn-primary"><%= shop.submit %></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>const ALL_LABEL = '<%= shop.categories[0] %>';</script>
+<script src="/js/shop.js"></script>

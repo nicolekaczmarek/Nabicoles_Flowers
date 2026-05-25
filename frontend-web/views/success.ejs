@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<div class="container">
+  <div class="success-box">
+    <div class="success-icon">✿</div>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <% if (typeof reference !== 'undefined' && reference) { %>
+      <p style="margin-top:.5rem;font-size:.85rem;color:var(--muted)">
+        <%= lang === 'de' ? 'Referenz' : 'Reference' %>: <strong><%= reference %></strong>
+      </p>
+    <% } %>
+    <% if (typeof total !== 'undefined' && total) { %>
+      <p style="font-size:.85rem;color:var(--muted)">
+        <%= lang === 'de' ? 'Gesamtbetrag' : 'Total' %>: <strong><%= Number(total).toFixed(2) %> €</strong>
+      </p>
+    <% } %>
+    <div style="display:flex;gap:1rem;justify-content:center;margin-top:2.5rem;flex-wrap:wrap">
+      <a href="/shop?lang=<%= lang %>" class="btn btn-secondary"><%= lang === 'de' ? 'Weiter shoppen' : 'Continue Shopping' %></a>
+      <a href="/?lang=<%= lang %>" class="btn btn-primary"><%= lang === 'de' ? 'Zur Startseite' : 'Back to Home' %></a>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

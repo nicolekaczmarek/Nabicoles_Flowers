@@ -1,0 +1,138 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<div class="container">
+  <div class="page-hero">
+    <span class="section-eyebrow"><%= lang === 'de' ? 'Galerie' : 'Gallery' %></span>
+    <h1 class="page-title"><%= inspirations.title %></h1>
+    <p class="page-sub"><%= inspirations.subtitle %></p>
+  </div>
+
+  <!-- Kategoriefilter -->
+  <div class="category-filter" style="margin-bottom:2rem">
+    <% inspirations.categories.forEach(function(cat, i) { %>
+      <button class="cat-btn<%= i === 0 ? ' active' : '' %>" data-cat="<%= cat %>"><%= cat %></button>
+    <% }); %>
+  </div>
+
+  <!-- Galerie -->
+  <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:300;margin-bottom:1.5rem;color:var(--charcoal)"><%= inspirations.photosTitle %></h2>
+  <div class="gallery-grid">
+    <% inspirations.items.forEach(function(item, idx) { %>
+      <div class="gallery-card" data-cat="<%= item.cat %>" onclick="openLightbox(<%= idx %>)">
+        <% if (item.mediaUrl) { %>
+          <div class="gallery-img"><img src="<%= item.mediaUrl %>" alt="<%= item.label %>" loading="lazy"></div>
+        <% } else { %>
+          <div class="gallery-img">
+            <div class="gallery-color-bg" style="background:linear-gradient(160deg,<%= item.color1 %>,<%= item.color2 %>)"></div>
+          </div>
+        <% } %>
+        <span class="gallery-cat"><%= item.cat %></span>
+        <p class="gallery-label"><%= item.label %></p>
+      </div>
+    <% }); %>
+  </div>
+
+<!-- Videos -->
+  <% if (inspirations.videos && inspirations.videos.length > 0) { %>
+    <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:300;margin:3rem 0 1.5rem;color:var(--charcoal)"><%= inspirations.videosTitle %></h2>
+    <div class="video-grid">
+      <% inspirations.videos.forEach(function(v) { %>
+        <div class="video-card">
+          <div class="video-embed">
+            <iframe
+              src="https://www.youtube.com/embed/<%= v.youtubeId %>"
+              title="<%= v.title %>"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <h3><%= v.title %></h3>
+          <p><%= v.desc %></p>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-prev" onclick="event.stopPropagation();moveLightbox(-1)">&#8592;</button>
+  <div class="lightbox-content">
+    <img id="lightboxImg" src="" alt="">
+    <p class="lightbox-label" id="lightboxLabel"></p>
+  </div>
+  <button class="lightbox-next" onclick="event.stopPropagation();moveLightbox(1)">&#8594;</button>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+const ALL_CAT = '<%= inspirations.categories[0] %>';
+const galleryItems = <%- JSON.stringify(inspirations.items) %>;
+let currentIdx = 0;
+let visibleItems = [];
+
+// Kategorie Filter
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.gallery-card').forEach(card => {
+      if (cat === ALL_CAT) {
+        card.style.display = '';
+      } else {
+        card.style.display = card.dataset.cat === cat ? '' : 'none';
+      }
+    });
+    updateVisibleItems();
+  });
+});
+
+function updateVisibleItems() {
+  visibleItems = galleryItems.filter((_, i) => {
+    const cards = document.querySelectorAll('.gallery-card');
+    return cards[i] && cards[i].style.display !== 'none';
+  });
+}
+
+function openLightbox(idx) {
+  updateVisibleItems();
+  currentIdx = visibleItems.findIndex(item => item === galleryItems[idx]);
+  if (currentIdx === -1) currentIdx = 0;
+  showLightboxItem();
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function showLightboxItem() {
+  const item = visibleItems[currentIdx];
+  if (!item) return;
+  document.getElementById('lightboxImg').src = item.mediaUrl || '';
+  document.getElementById('lightboxLabel').textContent = item.label;
+}
+
+function moveLightbox(dir) {
+  currentIdx = (currentIdx + dir + visibleItems.length) % visibleItems.length;
+  showLightboxItem();
+}
+
+function closeLightbox(e) {
+  if (e && e.target !== document.getElementById('lightbox') && !e.target.classList.contains('lightbox-close')) return;
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  const lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('active')) return;
+  if (e.key === 'ArrowRight') moveLightbox(1);
+  if (e.key === 'ArrowLeft') moveLightbox(-1);
+  if (e.key === 'Escape') { lb.classList.remove('active'); document.body.style.overflow = ''; }
+});
+
+updateVisibleItems();
+</script>
