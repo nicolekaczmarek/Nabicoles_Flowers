@@ -33,30 +33,40 @@
       <div class="advice-card">
         <h3 class="advice-title"><%= advice.title %></h3>
         <p class="advice-desc"><%= advice.desc %></p>
-        <% if (advice.style) { %><p class="advice-detail">✿ <%= lang === 'de' ? 'Stil' : 'Style' %>: <strong><%= advice.style %></strong></p><% } %>
-        <% if (advice.packaging) { %><p class="advice-detail">✿ <%= lang === 'de' ? 'Verpackung' : 'Packaging' %>: <strong><%= advice.packaging %></strong></p><% } %>
-        <% if (advice.extras && advice.extras.length > 0) { %><p class="advice-detail">✿ Extras: <strong><%= advice.extras.join(', ') %></strong></p><% } %>
 
-        <% if (typeof recommendedProduct !== 'undefined' && recommendedProduct) { %>
-          <div class="advice-product">
-            <% if (recommendedProduct.mediaUrl) { %>
-              <div class="advice-product-img">
-                <img src="<%= recommendedProduct.mediaUrl %>" alt="<%= lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de %>">
-              </div>
-            <% } %>
-            <div class="advice-product-info">
-              <p class="advice-product-cat"><%= lang === 'en' ? recommendedProduct.cat_en : recommendedProduct.cat_de %></p>
-              <h4 class="advice-product-name"><%= lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de %></h4>
-              <p class="advice-product-price"><%= Number(recommendedProduct.price).toFixed(2) %> €</p>
-              <button class="btn btn-primary btn-small"
-                onclick="addToCartFromAdvice(<%= recommendedProduct.id %>, '<%= (lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de).replace(/'/g, "\\'") %>', <%= recommendedProduct.price %>)">
-                <%= lang === 'de' ? 'In den Warenkorb' : 'Add to Cart' %>
-              </button>
-            </div>
+        <% if (advice.style || advice.packaging || (advice.extras && advice.extras.length > 0)) { %>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.75rem 0 1.25rem">
+            <% if (advice.style) { %><span class="advice-tag">✿ <%= lang === 'de' ? 'Stil' : 'Style' %>: <strong><%= advice.style %></strong></span><% } %>
+            <% if (advice.packaging) { %><span class="advice-tag">✿ <%= lang === 'de' ? 'Verpackung' : 'Packaging' %>: <strong><%= advice.packaging %></strong></span><% } %>
+            <% if (advice.extras && advice.extras.length > 0) { %><span class="advice-tag">✿ Extras: <strong><%= advice.extras.join(', ') %></strong></span><% } %>
           </div>
         <% } %>
 
-        <a href="/konfigurator?lang=<%= lang %>" class="btn btn-secondary btn-small" style="margin-top:1rem"><%= assistant.bookCta %></a>
+<% if (typeof recommendedProduct !== 'undefined' && recommendedProduct) { %>
+  <% const productName = (lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de).replace(/'/g, "\\'"); %>
+  <div class="advice-product-card">
+    <% if (recommendedProduct.mediaUrl) { %>
+      <div class="advice-product-img">
+        <img src="<%= recommendedProduct.mediaUrl %>" alt="<%= lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de %>">
+      </div>
+    <% } %>
+    <div class="advice-product-body">
+      <p class="advice-product-cat"><%= lang === 'en' ? recommendedProduct.cat_en : recommendedProduct.cat_de %></p>
+      <h4 class="advice-product-name"><%= lang === 'en' ? recommendedProduct.name_en : recommendedProduct.name_de %></h4>
+      <p class="advice-product-desc"><%= lang === 'en' ? recommendedProduct.desc_en : recommendedProduct.desc_de %></p>
+      <div style="display:flex;align-items:center;gap:1rem;margin-top:auto;flex-wrap:wrap">
+        <span class="advice-product-price"><%= Number(recommendedProduct.price).toFixed(2) %> €</span>
+        <button class="btn btn-primary" id="addToCartBtn"
+          onclick="addToCartFromAdvice(<%= recommendedProduct.id %>, '<%= productName %>', <%= recommendedProduct.price %>)">
+          🛒 <%= lang === 'de' ? 'In den Warenkorb' : 'Add to Cart' %>
+        </button>
+      </div>
+      <p id="addedMsg" style="display:none;font-size:0.85rem;color:#2a7a3b;font-weight:600;margin-top:0.5rem">
+        ✓ <%= lang === 'de' ? 'Zum Warenkorb hinzugefügt!' : 'Added to cart!' %>
+      </p>
+    </div>
+  </div>
+<% } %><a href="/konfigurator?lang=<%= lang %>" class="btn btn-secondary btn-small" style="margin-top:1rem"><%= assistant.bookCta %></a>
       </div>
     <% } %>
   </div>
@@ -66,15 +76,16 @@
 function addToCartFromAdvice(id, name, price) {
   const cart = JSON.parse(localStorage.getItem('nabicoles_cart') || '{}');
   const key = String(id);
-  if (cart[key]) {
-    cart[key].qty += 1;
-  } else {
-    cart[key] = { id, key, name, price, qty: 1 };
-  }
+  if (cart[key]) { cart[key].qty += 1; }
+  else { cart[key] = { id, key, name, price, qty: 1 }; }
   localStorage.setItem('nabicoles_cart', JSON.stringify(cart));
+  const btn = document.getElementById('addToCartBtn');
+  const msg = document.getElementById('addedMsg');
+  if (btn) { btn.disabled = true; btn.textContent = '✓ Hinzugefügt'; }
+  if (msg) msg.style.display = 'block';
   if (typeof renderCartDrawer === 'function') renderCartDrawer();
-  document.getElementById('cartDrawer').classList.add('open');
-  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartDrawer')?.classList.add('open');
+  document.getElementById('cartOverlay')?.classList.add('open');
 }
 </script>
 

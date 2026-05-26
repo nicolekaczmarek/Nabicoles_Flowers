@@ -12,10 +12,11 @@ function summarizeShop(shop) {
   if (!shop) return null;
   return {
     products: (shop.products || []).slice(0, 12).map((p) => ({
-      name: p.name_en || p.name_de,
-      category: p.cat_en || p.cat_de,
+      id: p.id,                          // NEU
+      name: p.name_de || p.name_en,
+      category: p.cat_de || p.cat_en,
       price: p.price,
-      description: p.desc_en || p.desc_de
+      description: p.desc_de || p.desc_en  // NEU
     }))
   };
 }

@@ -29,6 +29,59 @@
       </div>
     </div>
 
+    <!-- Blumenart -->
+    <% if (booking.flowers && booking.flowers.length > 0) { %>
+    <div class="config-section">
+      <h2><%= booking.flowersTitle %></h2>
+      <div class="option-grid">
+        <% booking.flowers.forEach(function(f) { %>
+          <label class="option-card">
+            <input type="checkbox" name="flowers" value="<%= f.id %>">
+            <span class="option-icon"><%= f.icon %></span>
+            <span class="option-label"><%= f.label %></span>
+            <span class="option-desc"><%= f.desc %></span>
+            <% if (f.price > 0) { %><span class="option-price">+<%= Number(f.price).toFixed(2) %> €</span><% } %>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Farbpalette -->
+    <% if (booking.colors && booking.colors.length > 0) { %>
+    <div class="config-section">
+      <h2><%= booking.colorsTitle %></h2>
+      <div class="option-grid">
+        <% booking.colors.forEach(function(c) { %>
+          <label class="option-card">
+            <input type="radio" name="color" value="<%= c.id %>">
+            <span class="option-icon"><%= c.icon %></span>
+            <span class="option-label"><%= c.label %></span>
+            <span class="option-desc"><%= c.desc %></span>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Größe -->
+    <% if (booking.sizes && booking.sizes.length > 0) { %>
+    <div class="config-section">
+      <h2><%= booking.sizeTitle %></h2>
+      <div class="option-grid">
+        <% booking.sizes.forEach(function(s) { %>
+          <label class="option-card">
+            <input type="radio" name="size" value="<%= s.id %>">
+            <span class="option-icon"><%= s.icon %></span>
+            <span class="option-label"><%= s.label %></span>
+            <span class="option-desc"><%= s.desc %></span>
+            <% if (s.price > 0) { %><span class="option-price">+<%= Number(s.price).toFixed(2) %> €</span><% } %>
+          </label>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
     <!-- Blumenstil -->
     <div class="config-section">
       <h2><%= booking.treatmentsTitle %></h2>
@@ -89,6 +142,11 @@
             min="<%= booking.availability ? booking.availability.minDeliveryDate : '' %>"
             max="<%= booking.availability ? booking.availability.maxDeliveryDate : '' %>">
         </div>
+      </div>
+      <!-- Gesamtpreis -->
+      <div class="config-total">
+        <span class="config-total-label"><%= booking.total %></span>
+        <span class="config-total-price" id="totalPrice">19,90 €</span>
       </div>
       <div class="form-submit">
         <button type="submit" class="btn btn-primary btn-large"><%= booking.submit %></button>

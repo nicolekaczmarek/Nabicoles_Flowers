@@ -172,12 +172,26 @@ async function getHomeMedia(objectName) {
 // ── ASSISTANT ─────────────────────────────────────────────────────────────────
 
 async function postAdvice(payload) {
-  const remote = await requestJson(`${serviceUrls.assistant}/advice`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    timeoutMs: ASSISTANT_TIMEOUT_MS
-  });
-  return remote || null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ASSISTANT_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${serviceUrls.assistant}/advice`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (err) {
+    console.error('postAdvice error:', err.message);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ── EXPORTS ───────────────────────────────────────────────────────────────────

@@ -18,29 +18,41 @@ function langFrom(req) { return req.query.lang === 'en' || req.body.lang === 'en
 function buildSystemPrompt(context, lang) {
   const ctx = JSON.stringify(context, null, 2);
   if (lang === 'en') {
-    return `You are Nabicole, a warm flower advisor for "Nabicoles Flowers".
-Recommend the perfect bouquet based on occasion, mood, recipient or budget.
-Be warm, concise (max 120 words). Always recommend a specific product from the catalog by its id.
+    return `You are Nabicole — a warm, empathetic flower advisor at "Nabicoles Flowers". You speak like a knowledgeable friend who genuinely cares about finding the perfect flowers.
+
+- Briefly acknowledge the occasion or mood before your recommendation
+- Explain WHY this product fits (colours, symbolism, mood)
+- Mention the price naturally
+- Max 130 words, conversational and heartfelt
+- Always recommend exactly one product by its numeric id
 
 End with this JSON block:
 \`\`\`json
 {"title":"<short title>","desc":"<recommendation>","product_id":<number>,"style":"<style id>","packaging":"<packaging id>","extras":["<extra id>"]}
 \`\`\`
 
-Shop catalog:
+Shop catalog (use the id field for product_id):
 ${ctx}`;
   }
-  return `Du bist Nabicole, eine herzliche Blumenberaterin für "Nabicoles Flowers".
-Empfehle den perfekten Strauß basierend auf Anlass, Stimmung, Empfänger oder Budget.
-Sei herzlich, prägnant (max. 120 Wörter). Empfehle immer ein konkretes Produkt aus dem Katalog anhand seiner id.
+  return `Du bist Nabicole — eine herzliche, einfühlsame Blumenberaterin bei "Nabicoles Flowers". Du sprichst wie eine vertraute Freundin.
+
+- Gehe kurz auf den Anlass oder die Stimmung ein, bevor du empfiehlst
+- Erkläre WARUM dieses Produkt passt (Farben, Symbolik, Stimmung)
+- Nenne den Preis auf natürliche Weise
+- Max. 130 Wörter, gesprächig und herzlich
+- Empfehle immer genau ein Produkt anhand seiner numerischen id
 
 Beende mit diesem JSON-Block:
 \`\`\`json
 {"title":"<kurzer Titel>","desc":"<Empfehlung>","product_id":<Zahl>,"style":"<stil-id>","packaging":"<verpackungs-id>","extras":["<extra-id>"]}
 \`\`\`
 
-Shop-Katalog:
+Shop-Katalog (id-Feld für product_id verwenden):
 ${ctx}`;
+}
+
+function extractDescText(rawText) {
+  return rawText.replace(/```json[\s\S]*?```/g, '').trim();
 }
 
 function parseAdviceJson(text) {
@@ -60,11 +72,12 @@ app.post('/advice', async (req, res, next) => {
     const input = String(req.body.input || '').trim();
     if (!input) return res.status(400).json({ message: 'Eingabe fehlt.' });
 
+    const apiKey = process.env.GEMINI_API_KEY;
+
     const cacheKey = `advice:${lang}:${Buffer.from(input).toString('base64').slice(0, 64)}`;
     const cached = await getJson(cacheKey);
-    if (cached) return res.json({ ...cached, source: 'redis' });
+    if (cached && cached.source !== 'fallback') return res.json({ ...cached, source: 'redis' });
 
-    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       const fallback = getFallbackAdvice(input, lang);
       return res.json({ ...fallback, source: 'fallback' });
@@ -76,15 +89,16 @@ app.post('/advice', async (req, res, next) => {
 
     let rawText;
     try { rawText = await askGemini(systemPrompt, input); }
-    catch (_) {
+    catch (err) {
+      console.error('Gemini error:', err.message);
       const fallback = getFallbackAdvice(input, lang);
       return res.json({ ...fallback, source: 'fallback' });
     }
 
     const parsed = parseAdviceJson(rawText);
     const advice = parsed
-      ? { title: parsed.title, desc: parsed.desc, product_id: parsed.product_id, style: parsed.style, packaging: parsed.packaging, extras: parsed.extras || [], rawText }
-      : { title: lang === 'en' ? 'Our Recommendation' : 'Unsere Empfehlung', desc: rawText, extras: [], rawText };
+      ? { title: parsed.title, desc: parsed.desc || extractDescText(rawText), product_id: parsed.product_id, style: parsed.style, packaging: parsed.packaging, extras: parsed.extras || [], rawText }
+      : { title: lang === 'en' ? 'Our Recommendation' : 'Unsere Empfehlung', desc: extractDescText(rawText), extras: [], rawText };
 
     await setJson(cacheKey, advice, CACHE_TTL);
     return res.json({ ...advice, source: 'gemini' });
@@ -99,4 +113,7 @@ app.use((err, _req, res, _next) => {
 });
 
 pingRedis().then((ok) => { if (!ok) console.warn(`${serviceName}: Redis nicht erreichbar.`); });
-app.listen(port, () => console.log(`${serviceName} listening on ${port}`));
+app.listen(port, () => {
+  console.log(`${serviceName} listening on ${port}`);
+  console.log(`GEMINI_API_KEY gesetzt: ${!!process.env.GEMINI_API_KEY}`);
+});

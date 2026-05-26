@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const { getPageText } = require('./data/options');
+const { getPageText, seedFlowers, seedColors, seedSizes } = require('./data/options');
 const { createBooking, ensureDatabase, getAvailability, getDatabaseStatus, getOptions, pingDatabase } = require('./db/mysqlClient');
 const { deleteKey, getJson, getRedisStatus, pingRedis, setJson } = require('./cache/redisClient');
 
@@ -25,6 +25,9 @@ function validateBooking(body) {
     durationId: String(body.duration || '').trim(),
     roomId: String(body.room || '').trim(),
     treatmentIds: asArray(body.treatments).map((id) => String(id).trim()).filter(Boolean),
+    flowerIds: asArray(body.flowers).map((id) => String(id).trim()).filter(Boolean),
+    colorId: String(body.color || '').trim(),
+    sizeId: String(body.size || '').trim(),
     extraIds: asArray(body.extras).map((id) => String(id).trim()).filter(Boolean),
     arrive: String(body.arrive || '').trim()
   };
@@ -46,6 +49,9 @@ async function buildOptions(lang) {
     ...getPageText(lang),
     availability,
     durations: options.durations.map((i) => ({ id: i.id, label: lang === 'en' ? i.label_en : i.label_de, nights: i.nights, price: i.price })),
+    flowers: seedFlowers.map((i) => ({ id: i.id, icon: i.icon, label: lang === 'en' ? i.label_en : i.label_de, desc: lang === 'en' ? i.desc_en : i.desc_de, price: i.price })),
+    colors: seedColors.map((i) => ({ id: i.id, icon: i.icon, label: lang === 'en' ? i.label_en : i.label_de, desc: lang === 'en' ? i.desc_en : i.desc_de })),
+    sizes: seedSizes.map((i) => ({ id: i.id, icon: i.icon, label: lang === 'en' ? i.label_en : i.label_de, desc: lang === 'en' ? i.desc_en : i.desc_de, price: i.price })),
     treatments: options.treatments.map((i) => ({ id: i.id, label: lang === 'en' ? i.label_en : i.label_de, desc: lang === 'en' ? i.desc_en : i.desc_de, price: i.price })),
     rooms: options.rooms.map((i) => ({ id: i.id, label: lang === 'en' ? i.label_en : i.label_de, desc: lang === 'en' ? i.desc_en : i.desc_de, pricePerNight: i.price_per_night })),
     extras: options.extras.map((i) => ({ id: i.id, label: lang === 'en' ? i.label_en : i.label_de, desc: lang === 'en' ? i.desc_en : i.desc_de, price: i.price, pricePerNight: i.price_per_night }))

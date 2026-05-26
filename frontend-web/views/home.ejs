@@ -1,6 +1,19 @@
 <%- include('partials/head') %>
 <%- include('partials/nav') %>
 
+<!-- Saisonaler Banner -->
+<div class="seasonal-banner">
+  <span class="seasonal-banner-icon">🌸</span>
+  <span class="seasonal-banner-text">
+    <%= lang === 'de'
+      ? 'Frühlingszeit bei Nabicoles — frische Tulpen, Pfingstrosen & Wildblumen jetzt bestellen!'
+      : 'Spring is here at Nabicoles — fresh tulips, peonies & wildflowers available now!' %>
+  </span>
+  <a href="/shop?lang=<%= lang %>" class="seasonal-banner-link">
+    <%= lang === 'de' ? 'Jetzt entdecken →' : 'Discover now →' %>
+  </a>
+</div>
+
 <section class="hero">
   <div class="hero-left">
     <span class="hero-deco" style="position:absolute;top:1.5rem;right:2rem;font-size:3.5rem;opacity:.1;transform:rotate(-15deg);pointer-events:none;">🌸</span>

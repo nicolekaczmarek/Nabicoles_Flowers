@@ -1,6 +1,9 @@
 const Minio = require('minio');
+const fs = require('fs');
+const path = require('path');
 
 const bucketName = process.env.MINIO_SHOP_BUCKET || 'nabicoles-shop';
+const homeBucket = 'nabicole-home';
 const endpoint = new URL(process.env.MINIO_ENDPOINT || 'http://localhost:9000');
 
 const client = new Minio.Client({
@@ -15,14 +18,32 @@ let ready = false;
 let lastError = null;
 let initializing = null;
 
+async function seedBucket(bucket, folder) {
+  if (!fs.existsSync(folder)) return;
+  const files = fs.readdirSync(folder);
+  for (const file of files) {
+    const filePath = path.join(folder, file);
+    try {
+      await client.statObject(bucket, file);
+    } catch (_) {
+      await client.fPutObject(bucket, file, filePath, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=3600' });
+      console.log(`Seeded: ${bucket}/${file}`);
+    }
+  }
+}
+
 async function ensureStorage() {
   if (ready) return true;
   if (initializing) return initializing;
 
   initializing = (async () => {
     try {
-      const exists = await client.bucketExists(bucketName);
-      if (!exists) await client.makeBucket(bucketName);
+      for (const bucket of [bucketName, homeBucket]) {
+        const exists = await client.bucketExists(bucket);
+        if (!exists) await client.makeBucket(bucket);
+      }
+      await seedBucket(bucketName, '/init-data/shop');
+      await seedBucket(homeBucket, '/init-data/home');
       ready = true;
       lastError = null;
       return true;
