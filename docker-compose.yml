@@ -84,6 +84,9 @@ services:
 
   assistant-service:
     build: ./services/assistant-service
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     environment:
       SERVICE_NAME: assistant-service
       PORT: 3000

@@ -72,25 +72,16 @@ app.post('/advice', async (req, res, next) => {
     const input = String(req.body.input || '').trim();
     if (!input) return res.status(400).json({ message: 'Eingabe fehlt.' });
 
-    const apiKey = process.env.GEMINI_API_KEY;
-
     const cacheKey = `advice:${lang}:${Buffer.from(input).toString('base64').slice(0, 64)}`;
     const cached = await getJson(cacheKey);
     if (cached && cached.source !== 'fallback') return res.json({ ...cached, source: 'redis' });
-
-    if (!apiKey) {
-      const fallback = getFallbackAdvice(input, lang);
-      return res.json({ ...fallback, source: 'fallback' });
-    }
 
     const shopData = await getShopData();
     const context = buildShopContext(shopData);
     const systemPrompt = buildSystemPrompt(context, lang);
 
-    let rawText;
-    try { rawText = await askGemini(systemPrompt, input); }
-    catch (err) {
-      console.error('Gemini error:', err.message);
+    const rawText = await askGemini(systemPrompt, input);
+    if (!rawText) {
       const fallback = getFallbackAdvice(input, lang);
       return res.json({ ...fallback, source: 'fallback' });
     }
