@@ -1,24 +1,22 @@
-Hier ist die aktualisierte `README.md`:
-
-```markdown
 # Nabicoles Flowers
 
 Online-Blumenshop mit Microservice-Architektur — frisch, lokal, mit Liebe.
 
 ## Features
 
-- 🌸 **Shop** mit Produktkatalog, Kategoriefilter und Warenkorb (persistent via localStorage)
-- 💐 **Strauss-Konfigurator** — individuell nach Anlass, Stil und Extras
-- 🖼️ **Inspirationen** — Bildergalerie mit Lightbox und Kategorie-Filter
-- 🎬 **Tutorials** — eingebettete YouTube-Videos
-- 🤖 **KI-Blumenberatung** — powered by Google Gemini
-- 🌍 **Mehrsprachig** — Deutsch & Englisch
+- **Shop** mit Produktkatalog, Kategoriefilter, Warenkorb (persistent via localStorage) und Lightbox bei Klick auf Produktbild
+- **Strauss-Konfigurator** — individuell nach Anlass, Stil und Extras
+- **Inspirationen** — Bildergalerie mit Lightbox und Kategorie-Filter
+- **Tutorials** — eingebettete YouTube-Videos
+- **KI-Blumenberatung** — powered by Google Gemini
+- **Mehrsprachig** — Deutsch & Englisch
 
 ## Ports
 
-| Dienst            | Host-Port | Beschreibung              |
-|-------------------|-----------|---------------------------|
+| Dienst            | Host-Port | URL                        |
+|-------------------|-----------|----------------------------|
 | Frontend          | **8090**  | http://localhost:8090      |
+| Adminer (DB UI)   | **8095**  | http://localhost:8095      |
 | MinIO API         | **9010**  | http://localhost:9010      |
 | MinIO Konsole     | **9011**  | http://localhost:9011      |
 
@@ -31,9 +29,9 @@ Browser
         ├── shop-service        (Express, Port 3000) → MySQL + Redis + MinIO
         ├── impressions-service (Express, Port 3000) → MinIO
         └── assistant-service   (Express, Port 3000) → Redis + Gemini API
-```
 
-**Infrastruktur:** MySQL 8.4 · Redis 7 · MinIO (S3-kompatibel)
+Infrastruktur: MySQL 8.4 · Redis 7 · MinIO (S3-kompatibel) · Adminer
+```
 
 ## Schnellstart
 
@@ -75,29 +73,20 @@ docker compose up --build
 
 ```
 nabicoles-flowers/
-├── frontend-web/          # Express + EJS Frontend
-│   ├── public/            # CSS, JS
-│   ├── src/               # Routes, Services
-│   └── views/             # EJS Templates
+├── frontend-web/              # Express + EJS Frontend
+│   ├── public/                # CSS, JS
+│   ├── src/                   # Routes, Services
+│   └── views/                 # EJS Templates
 ├── services/
-│   ├── assistant-service/ # KI-Beratung (Gemini)
-│   ├── booking-service/   # Strauss-Konfigurator
-│   ├── impressions-service/ # Galerie
-│   └── shop-service/      # Produktkatalog
-├── init-data/             # Bilder für automatischen MinIO-Upload
+│   ├── assistant-service/     # KI-Beratung (Gemini)
+│   ├── booking-service/       # Strauss-Konfigurator
+│   ├── impressions-service/   # Galerie
+│   └── shop-service/          # Produktkatalog
+├── init-data/                 # Bilder für automatischen MinIO-Upload
 │   ├── home/
 │   ├── shop/
 │   └── inspirationen/
-├── init-minio.sh          # Auto-Init Script für Bilder
+├── init-minio.sh              # Auto-Init Script für Bilder
 ├── Dockerfile.minio-init
 └── docker-compose.yml
-```
-```
-
-Dann committen und pushen:
-
-```bash
-git add README.md
-git commit -m "README aktualisiert"
-git push
 ```

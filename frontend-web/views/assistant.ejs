@@ -22,11 +22,14 @@
       </ul>
     </div>
 
-    <form method="POST" action="/beratung?lang=<%= lang %>" class="assistant-form">
+    <form method="POST" action="/beratung?lang=<%= lang %>" class="assistant-form" id="adviceForm">
       <input type="hidden" name="lang" value="<%= lang %>">
       <textarea name="input" id="adviceInput" class="input-field input-textarea"
         placeholder="<%= assistant.placeholder %>"><%= typeof input !== 'undefined' ? input : '' %></textarea>
-      <button type="submit" class="btn btn-primary"><%= assistant.send %></button>
+      <button type="submit" class="btn btn-primary" id="adviceSubmitBtn"><%= assistant.send %></button>
+      <p id="adviceLoadingMsg" style="display:none;font-size:0.9rem;color:var(--color-accent);margin-top:0.75rem">
+        <%= lang === 'de' ? '✦ Nabicole denkt nach …' : '✦ Nabicole is thinking …' %>
+      </p>
     </form>
 
     <% if (typeof advice !== 'undefined' && advice) { %>
@@ -73,6 +76,15 @@
 </div>
 
 <script>
+const ADVICE_LANG = '<%= lang %>';
+
+document.getElementById('adviceForm').addEventListener('submit', function() {
+  const btn = document.getElementById('adviceSubmitBtn');
+  const msg = document.getElementById('adviceLoadingMsg');
+  if (btn) { btn.disabled = true; btn.textContent = ADVICE_LANG === 'de' ? 'Wird gesendet …' : 'Sending …'; }
+  if (msg) msg.style.display = 'block';
+});
+
 function addToCartFromAdvice(id, name, price) {
   const cart = JSON.parse(localStorage.getItem('nabicoles_cart') || '{}');
   const key = String(id);
@@ -81,7 +93,7 @@ function addToCartFromAdvice(id, name, price) {
   localStorage.setItem('nabicoles_cart', JSON.stringify(cart));
   const btn = document.getElementById('addToCartBtn');
   const msg = document.getElementById('addedMsg');
-  if (btn) { btn.disabled = true; btn.textContent = '✓ Hinzugefügt'; }
+  if (btn) { btn.disabled = true; btn.textContent = ADVICE_LANG === 'de' ? '✓ Hinzugefügt' : '✓ Added'; }
   if (msg) msg.style.display = 'block';
   if (typeof renderCartDrawer === 'function') renderCartDrawer();
   document.getElementById('cartDrawer')?.classList.add('open');

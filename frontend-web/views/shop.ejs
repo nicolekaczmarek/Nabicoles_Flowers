@@ -25,7 +25,9 @@
       <div class="product-card" data-cat="<%= lang === 'en' ? p.cat_en : p.cat_de %>" data-cat-de="<%= p.cat_de %>" data-cat-en="<%= p.cat_en %>">
         <div class="product-img">
           <% if (p.mediaUrl) { %>
-            <img src="<%= p.mediaUrl %>" alt="<%= lang === 'en' ? p.name_en : p.name_de %>" loading="lazy">
+            <img src="<%= p.mediaUrl %>" alt="<%= lang === 'en' ? p.name_en : p.name_de %>" loading="lazy"
+              style="cursor:zoom-in"
+              onclick="openShopLightbox('<%= p.mediaUrl %>', '<%= (lang === 'en' ? p.name_en : p.name_de).replace(/'/g, "\\'") %>')">
           <% } else { %>
             <div class="product-color-dot" style="background:<%= p.color %>"></div>
           <% } %>
@@ -86,6 +88,29 @@
   </div>
 </div>
 
+<!-- Lightbox -->
+<div class="lightbox" id="shopLightbox" onclick="closeShopLightbox(event)">
+  <button class="lightbox-close" onclick="closeShopLightbox()">✕</button>
+  <div class="lightbox-content">
+    <img id="shopLightboxImg" src="" alt="">
+    <p class="lightbox-label" id="shopLightboxLabel"></p>
+  </div>
+</div>
+
 <%- include('partials/footer') %>
 <script>const ALL_LABEL = '<%= shop.categories[0] %>';</script>
 <script src="/js/shop.js"></script>
+<script>
+function openShopLightbox(src, label) {
+  document.getElementById('shopLightboxImg').src = src;
+  document.getElementById('shopLightboxLabel').textContent = label;
+  document.getElementById('shopLightbox').classList.add('active');
+}
+function closeShopLightbox(e) {
+  if (e && e.target !== document.getElementById('shopLightbox') && !e.target.classList.contains('lightbox-close')) return;
+  document.getElementById('shopLightbox').classList.remove('active');
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') document.getElementById('shopLightbox').classList.remove('active');
+});
+</script>

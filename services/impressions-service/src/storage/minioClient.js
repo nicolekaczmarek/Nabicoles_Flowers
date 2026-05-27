@@ -34,16 +34,19 @@ async function seedBucket(bucket, folder) {
 async function ensureStorage() {
   if (ready) return true;
   if (initializing) return initializing;
-
   initializing = (async () => {
     try {
+      console.log('impressions: ensureStorage start, checking bucket...');
       const exists = await client.bucketExists(bucketName);
       if (!exists) await client.makeBucket(bucketName);
+      console.log('impressions: bucket ok, seeding...');
       await seedBucket(bucketName, '/init-data/inspirationen');
+      console.log('impressions: seed done');
       ready = true;
       lastError = null;
       return true;
     } catch (err) {
+      console.error('impressions: ensureStorage error:', err.message);
       ready = false;
       lastError = err;
       return false;
@@ -51,7 +54,6 @@ async function ensureStorage() {
       initializing = null;
     }
   })();
-
   return initializing;
 }
 

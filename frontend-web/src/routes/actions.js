@@ -79,9 +79,23 @@ router.post('/beratung', async (req, res, next) => {
     }
     const advice = await clients.postAdvice({ input, lang: l });
 
+    if (!advice) {
+      render(res, 'assistant', {
+        page: 'assistant', lang: l,
+        title: content.assistant[l].title,
+        assistant: content.assistant[l],
+        advice: null, input,
+        error: l === 'en'
+          ? 'The AI advisor is currently unavailable. Please try again in a moment.'
+          : 'Die KI-Beratung ist gerade nicht erreichbar. Bitte versuche es in einem Moment erneut.',
+        recommendedProduct: null
+      });
+      return;
+    }
+
     // Empfohlenes Produkt aus dem Katalog holen
     let recommendedProduct = null;
-    if (advice && advice.product_id) {
+    if (advice.product_id) {
       const catalog = await clients.getShopCatalog(l);
       recommendedProduct = (catalog.products || []).find(p => p.id === Number(advice.product_id)) || null;
     }

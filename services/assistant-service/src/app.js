@@ -28,7 +28,7 @@ function buildSystemPrompt(context, lang) {
 
 End with this JSON block:
 \`\`\`json
-{"title":"<short title>","desc":"<recommendation>","product_id":<number>,"style":"<style id>","packaging":"<packaging id>","extras":["<extra id>"]}
+{"title":"<short title>","desc":"<recommendation>","product_id":<number>,"style":"<readable style label, e.g. Romantic>","packaging":"<readable packaging label, e.g. Premium Box>","extras":["<readable extra label, e.g. Greeting Card>"]}
 \`\`\`
 
 Shop catalog (use the id field for product_id):
@@ -44,7 +44,7 @@ ${ctx}`;
 
 Beende mit diesem JSON-Block:
 \`\`\`json
-{"title":"<kurzer Titel>","desc":"<Empfehlung>","product_id":<Zahl>,"style":"<stil-id>","packaging":"<verpackungs-id>","extras":["<extra-id>"]}
+{"title":"<kurzer Titel>","desc":"<Empfehlung>","product_id":<Zahl>,"style":"<lesbares Stil-Label, z.B. Romantisch>","packaging":"<lesbares Verpackungs-Label, z.B. Premium-Box>","extras":["<lesbares Extra-Label, z.B. Grußkarte>"]}
 \`\`\`
 
 Shop-Katalog (id-Feld für product_id verwenden):

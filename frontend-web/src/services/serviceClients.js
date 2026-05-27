@@ -184,7 +184,11 @@ async function postAdvice(payload) {
       },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      console.error('postAdvice HTTP error:', res.status, body.message || '');
+      return null;
+    }
     return await res.json();
   } catch (err) {
     console.error('postAdvice error:', err.message);

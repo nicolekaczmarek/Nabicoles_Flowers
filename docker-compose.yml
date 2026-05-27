@@ -96,7 +96,7 @@ services:
       IMPRESSIONS_SERVICE_URL: http://impressions-service:3000
       SERVICE_TIMEOUT_MS: 2000
       ASSISTANT_CACHE_SECONDS: ${ASSISTANT_CACHE_SECONDS:-300}
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
       GEMINI_TIMEOUT_MS: ${GEMINI_TIMEOUT_MS:-8000}
     depends_on:
@@ -108,6 +108,18 @@ services:
         condition: service_started
       impressions-service:
         condition: service_started
+
+  adminer:
+    image: adminer:latest
+    ports:
+      - "8095:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+      ADMINER_DEFAULT_DB: ${MYSQL_DATABASE:-nabicoles}
+      ADMINER_DEFAULT_USER: ${MYSQL_USER:-blumen}
+    depends_on:
+      mysql:
+        condition: service_healthy
 
   mysql:
     image: mysql:8.4

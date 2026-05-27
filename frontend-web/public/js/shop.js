@@ -135,4 +135,17 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
   renderCart();
+
+  // Wenn Warenkorb-Items vorhanden: direkt zum Checkout scrollen
+  if (Object.keys(cart).length > 0) {
+    const section = document.getElementById('cartSection');
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const checkoutForm = document.getElementById('checkoutForm');
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', function() {
+      localStorage.removeItem('nabicoles_cart');
+    });
+  }
 });
